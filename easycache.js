@@ -8,7 +8,7 @@
  * http://www.opensource.org/licenses/mit-license.php
  */
 
-/* jshint undef:true, browser:true, node:true */
+/* jshint undef:true, browser:true, node:true, boss:true */
 /* global define */
 (function(root, factory) {
 	if (typeof define === 'function' && define.amd) {
