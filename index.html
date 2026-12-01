@@ -1,214 +1,289 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="chrome=1">
     <title>JS-EasyCache by iprodev</title>
-
+    <meta name="description" content="Tiny, dependency-free localStorage/sessionStorage cache with expiration, buckets, quota-aware eviction and lossless compression.">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="stylesheets/styles.css">
     <link rel="stylesheet" href="stylesheets/github-dark.css">
+    <style>
+      section table { display: block; overflow-x: auto; }
+      section td, section th { vertical-align: top; }
+      section h1 img, section p img { display: inline; vertical-align: middle; }
+    </style>
     <script src="javascripts/scale.fix.js"></script>
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-
-    <!--[if lt IE 9]>
-    <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
   </head>
   <body>
     <div class="wrapper">
       <header>
         <h1>JS-EasyCache</h1>
-        <p>An easy &amp; fast localStorage-based memcache-inspired client-side caching library with lossless data compression support.</p>
+        <p>Tiny, dependency-free localStorage/sessionStorage cache with expiration, buckets, quota-aware eviction and lossless compression.</p>
         <p class="view"><a href="https://github.com/iprodev/JS-EasyCache">View the Project on GitHub <small>iprodev/JS-EasyCache</small></a></p>
+        <p class="view"><a href="demo.html">Try the live demo</a></p>
         <ul>
-          <li><a href="https://github.com/iprodev/JS-EasyCache/zipball/master">Download <strong>ZIP File</strong></a></li>
-          <li><a href="https://github.com/iprodev/JS-EasyCache/tarball/master">Download <strong>TAR Ball</strong></a></li>
-          <li><a href="https://github.com/iprodev/JS-EasyCache">View On <strong>GitHub</strong></a></li>
+          <li><a href="demo.html">Live <strong>Demo</strong></a></li>
+          <li><a href="easycache.min.js" download>Download <strong>min.js</strong></a></li>
+          <li><a href="https://www.npmjs.com/package/js-easycache">View On <strong>npm</strong></a></li>
         </ul>
       </header>
       <section>
-        <h1>
+<h1>
 <a id="js-easycache" class="anchor" href="#js-easycache" aria-hidden="true"><span class="octicon octicon-link"></span></a>JS-EasyCache</h1>
-
-<p>This is a easy &amp; fast library that emulates <code>memcache</code> functions using HTML5 <code>localStorage</code> with lossless data compression support, so that you can cache data on the client
-and associate an expiration time with each piece of data. If the <code>localStorage</code> limit (~5MB) is exceeded, it tries to create space by removing the items that are closest to expiring anyway. If <code>localStorage</code> is not available at all in the browser, the library degrades by simply not caching and all cache requests return null.</p>
-
-<p>JS-EasyCache uses high-performance lossless data compression algorithm to make data stored size smaller so you can store more data to the <code>localStorage</code>.</p>
-
+<p><a href="https://www.npmjs.com/package/js-easycache"><img src="https://img.shields.io/npm/v/js-easycache.svg" alt="npm"></a>
+<a href="https://github.com/iprodev/JS-EasyCache/actions/workflows/ci.yml"><img src="https://github.com/iprodev/JS-EasyCache/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/iprodev/JS-EasyCache/blob/master/LICENSE.md"><img src="https://img.shields.io/npm/l/js-easycache.svg" alt="license"></a></p>
+<p>A tiny, dependency-free cache for the browser that emulates <code>memcache</code> on top of
+<code>localStorage</code> (or <code>sessionStorage</code>). Store strings and JSON values with an
+expiration time, partition them into buckets, and let the library compress large
+values and make room when storage is full.</p>
+<ul>
+<li><strong>Expiration</strong> with millisecond precision (TTL in minutes, fractions allowed)</li>
+<li><strong>Types preserved</strong>: strings stay strings, everything else round-trips as JSON</li>
+<li><strong>Lossless compression</strong> for large values, safe in every browser</li>
+<li><strong>Quota-aware</strong>: purges expired entries, then evicts the entries closest to expiring</li>
+<li><strong>Buckets and namespaces</strong> that never collide, and independent instances</li>
+<li><strong><code>getOrSet()</code></strong> for caching API calls, with de-duplication of concurrent requests</li>
+<li><strong>Never throws on storage errors</strong>: private mode, full storage and blocked storage are handled</li>
+<li><strong>ESM, CommonJS, UMD</strong> builds and TypeScript types; about 3.7 kB min+gzip</li>
+<li>Reads and migrates data written by <strong>EasyCache 1.x</strong> automatically</li>
+</ul>
 <h2>
-<a id="methods" class="anchor" href="#methods" aria-hidden="true"><span class="octicon octicon-link"></span></a>Methods</h2>
-
-<p>The library exposes 9 methods: <code>set()</code>, <code>get()</code>, <code>remove()</code>, <code>flush()</code>, <code>flushExpired()</code>, <code>setBucket()</code>, <code>resetBucket()</code>, <code>supported()</code>, and <code>enableWarnings()</code>.</p>
-
-<hr>
-
-<h3>
-<a id="easycacheset" class="anchor" href="#easycacheset" aria-hidden="true"><span class="octicon octicon-link"></span></a>EasyCache.set</h3>
-
-<p>Stores the value in localStorage. Expires after specified number of minutes.</p>
-
-<h4>
-<a id="arguments" class="anchor" href="#arguments" aria-hidden="true"><span class="octicon octicon-link"></span></a>Arguments</h4>
-
-<ol>
-<li>
-<code>key</code> (<strong>string</strong>)</li>
-<li>
-<code>value</code> (<strong>Object|string</strong>)</li>
-<li>
-<code>time</code> (<strong>number: optional</strong>)</li>
-</ol>
-
-<hr>
-
-<h3>
-<a id="easycacheget" class="anchor" href="#easycacheget" aria-hidden="true"><span class="octicon octicon-link"></span></a>EasyCache.get</h3>
-
-<p>Retrieves specified value from localStorage, if not expired.</p>
-
-<h4>
-<a id="arguments-1" class="anchor" href="#arguments-1" aria-hidden="true"><span class="octicon octicon-link"></span></a>Arguments</h4>
-
-<ol>
-<li>
-<code>key</code> (<strong>string</strong>)</li>
-</ol>
-
-<h4>
-<a id="returns" class="anchor" href="#returns" aria-hidden="true"><span class="octicon octicon-link"></span></a>Returns</h4>
-
-<p><strong>string | Object</strong> : The stored value. If no value is available, null is returned.</p>
-
-<hr>
-
-<h3>
-<a id="easycacheremove" class="anchor" href="#easycacheremove" aria-hidden="true"><span class="octicon octicon-link"></span></a>EasyCache.remove</h3>
-
-<p>Removes a value from localStorage.</p>
-
-<h4>
-<a id="arguments-2" class="anchor" href="#arguments-2" aria-hidden="true"><span class="octicon octicon-link"></span></a>Arguments</h4>
-
-<ol>
-<li>
-<code>key</code> (<strong>string</strong>)</li>
-</ol>
-
-<hr>
-
-<h3>
-<a id="easycacheflush" class="anchor" href="#easycacheflush" aria-hidden="true"><span class="octicon octicon-link"></span></a>EasyCache.flush</h3>
-
-<p>Removes all EasyCache items from localStorage without affecting other data.</p>
-
-<hr>
-
-<h3>
-<a id="easycachesetbucket" class="anchor" href="#easycachesetbucket" aria-hidden="true"><span class="octicon octicon-link"></span></a>EasyCache.setBucket</h3>
-
-<p>Appends CACHE_PREFIX so EasyCache will partition data in to different buckets</p>
-
-<h4>
-<a id="arguments-3" class="anchor" href="#arguments-3" aria-hidden="true"><span class="octicon octicon-link"></span></a>Arguments</h4>
-
-<ol>
-<li>
-<code>bucket</code> (<strong>string</strong>)</li>
-</ol>
-
+<a id="install" class="anchor" href="#install" aria-hidden="true"><span class="octicon octicon-link"></span></a>Install</h2>
+<div class="highlight highlight-sh"><pre>npm install js-easycache</pre></div>
+<p>Or load it from a CDN as a global <code>EasyCache</code>:</p>
+<div class="highlight highlight-html"><pre><span class="pl-ent">&lt;<span class="pl-ent">script</span> <span class="pl-c1">src</span>=<span class="pl-s">&quot;https://cdn.jsdelivr.net/npm/js-easycache@2/dist/easycache.min.js&quot;</span>&gt;</span><span class="pl-ent">&lt;/<span class="pl-ent">script</span>&gt;</span></pre></div>
 <h2>
 <a id="usage" class="anchor" href="#usage" aria-hidden="true"><span class="octicon octicon-link"></span></a>Usage</h2>
+<div class="highlight highlight-js"><pre><span class="pl-k">import</span> <span class="pl-en">EasyCache</span> <span class="pl-k">from</span> <span class="pl-s">&#x27;js-easycache&#x27;</span>;            <span class="pl-c">// ES modules</span>
+<span class="pl-c">// const EasyCache = require(&#x27;js-easycache&#x27;);    // CommonJS</span>
+<span class="pl-c">// window.EasyCache                              // &lt;script&gt; tag</span>
 
-<p>The interface should be familiar to those of you who have used <code>memcache</code>, and should be easy to understand for those of you who haven't.</p>
+<span class="pl-en">EasyCache</span>.<span class="pl-en">set</span>(<span class="pl-s">&#x27;greeting&#x27;</span>, <span class="pl-s">&#x27;Hello World!&#x27;</span>, <span class="pl-c1">2</span>);   <span class="pl-c">// expires in 2 minutes</span>
+<span class="pl-en">EasyCache</span>.<span class="pl-en">get</span>(<span class="pl-s">&#x27;greeting&#x27;</span>);                       <span class="pl-c">// &#x27;Hello World!&#x27;</span>
 
-<p>For example, you can store a string for 2 minutes using <code>EasyCache.set()</code>:</p>
+<span class="pl-en">EasyCache</span>.<span class="pl-en">set</span>(<span class="pl-s">&#x27;data&#x27;</span>, { <span class="pl-c1">name</span>: <span class="pl-s">&#x27;Hemn&#x27;</span>, <span class="pl-c1">age</span>: <span class="pl-c1">26</span> }); <span class="pl-c">// never expires</span>
+<span class="pl-en">EasyCache</span>.<span class="pl-en">get</span>(<span class="pl-s">&#x27;data&#x27;</span>).<span class="pl-c1">name</span>;                      <span class="pl-c">// &#x27;Hemn&#x27;</span>
 
-<div class="highlight highlight-js"><pre>EasyCache.set(<span class="pl-s"><span class="pl-pds">'</span>greeting<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>Hello World!<span class="pl-pds">'</span></span>, <span class="pl-c1">2</span>);</pre></div>
+<span class="pl-en">EasyCache</span>.<span class="pl-en">has</span>(<span class="pl-s">&#x27;data&#x27;</span>);                           <span class="pl-c">// true</span>
+<span class="pl-en">EasyCache</span>.<span class="pl-en">ttl</span>(<span class="pl-s">&#x27;greeting&#x27;</span>);                       <span class="pl-c">// ≈ 2 (minutes left)</span>
+<span class="pl-en">EasyCache</span>.<span class="pl-en">remove</span>(<span class="pl-s">&#x27;greeting&#x27;</span>);
+<span class="pl-en">EasyCache</span>.<span class="pl-en">flush</span>();                               <span class="pl-c">// clear the current bucket</span></pre></div>
+<h3>
+<a id="caching-api-responses" class="anchor" href="#caching-api-responses" aria-hidden="true"><span class="octicon octicon-link"></span></a>Caching API responses</h3>
+<div class="highlight highlight-js"><pre><span class="pl-k">const</span> user = <span class="pl-k">await</span> <span class="pl-en">EasyCache</span>.<span class="pl-en">getOrSet</span>(
+  <span class="pl-s">`user:<span>${id}</span>`</span>,
+  <span>() =&gt;</span> <span class="pl-en">fetch</span>(<span class="pl-s">`/api/users/<span>${id}</span>`</span>).<span class="pl-en">then</span>(<span>(<span class="pl-smi">res</span>) =&gt;</span> res.<span class="pl-en">json</span>()),
+  <span class="pl-c1">10</span>, <span class="pl-c">// minutes</span>
+);</pre></div>
+<p>The factory runs only when the value is not cached. Concurrent calls for the same
+key share one request, and failed requests are not cached.</p>
+<h3>
+<a id="separate-caches" class="anchor" href="#separate-caches" aria-hidden="true"><span class="octicon octicon-link"></span></a>Separate caches</h3>
+<div class="highlight highlight-js"><pre><span class="pl-k">import</span> { create } <span class="pl-k">from</span> <span class="pl-s">&#x27;js-easycache&#x27;</span>;
 
-<p>You can then retrieve that string with <code>EasyCache.get()</code>:</p>
-
-<div class="highlight highlight-js"><pre><span class="pl-c1">alert</span>(EasyCache.get(<span class="pl-s"><span class="pl-pds">'</span>greeting<span class="pl-pds">'</span></span>));</pre></div>
-
-<p>You can remove that string from the cache entirely with <code>EasyCache.remove()</code>:</p>
-
-<div class="highlight highlight-js"><pre>EasyCache.remove(<span class="pl-s"><span class="pl-pds">'</span>greeting<span class="pl-pds">'</span></span>);</pre></div>
-
-<p>You can remove all items from the cache entirely with <code>EasyCache.flush()</code>:</p>
-
-<div class="highlight highlight-js"><pre>EasyCache.flush();</pre></div>
-
-<p>You can remove only expired items from the cache entirely with <code>EasyCache.flushExpired()</code>:</p>
-
-<div class="highlight highlight-js"><pre>EasyCache.flushExpired();</pre></div>
-
-<p>Returns whether local storage is supported.:</p>
-
-<div class="highlight highlight-js"><pre><span class="pl-c1">alert</span>(EasyCache.supported());</pre></div>
-
-<p>The library also takes care of serializing objects, so you can store more complex data:</p>
-
-<div class="highlight highlight-js"><pre>EasyCache.set(<span class="pl-s"><span class="pl-pds">'</span>data<span class="pl-pds">'</span></span>, {<span class="pl-s"><span class="pl-pds">'</span>name<span class="pl-pds">'</span></span><span class="pl-k">:</span> <span class="pl-s"><span class="pl-pds">'</span>Hemn<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>age<span class="pl-pds">'</span></span><span class="pl-k">:</span> <span class="pl-c1">26</span>}, <span class="pl-c1">2</span>);</pre></div>
-
-<p>And then when you retrieve it, you will get it back as an object:</p>
-
-<div class="highlight highlight-js"><pre><span class="pl-c1">alert</span>(EasyCache.get(<span class="pl-s"><span class="pl-pds">'</span>data<span class="pl-pds">'</span></span>).<span class="pl-c1">name</span>);</pre></div>
-
-<p>If you have multiple instances of EasyCache running on the same domain, you can partition data in a certain bucket via:</p>
-
-<div class="highlight highlight-js"><pre>EasyCache.set(<span class="pl-s"><span class="pl-pds">'</span>response<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>...<span class="pl-pds">'</span></span>, <span class="pl-c1">2</span>);
-EasyCache.setBucket(<span class="pl-s"><span class="pl-pds">'</span>lib<span class="pl-pds">'</span></span>);
-EasyCache.set(<span class="pl-s"><span class="pl-pds">'</span>path<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>...<span class="pl-pds">'</span></span>, <span class="pl-c1">2</span>);
-EasyCache.flush(); <span class="pl-c">// Only removes 'path' which was set in the lib bucket</span>
-EasyCache.resetBucket();
-EasyCache.flush(); <span class="pl-c">// Remove all EasyCache items and expiry markers without affecting rest of localStorage</span></pre></div>
-
-<p>For more live examples, play around with the demo here:
-<a href="http://iprodev.github.io/JS-EasyCache/demo.html">http://iprodev.github.io/JS-EasyCache/demo.html</a></p>
-
+<span class="pl-k">const</span> apiCache = <span class="pl-en">create</span>({ <span class="pl-c1">bucket</span>: <span class="pl-s">&#x27;api&#x27;</span>, <span class="pl-c1">defaultTtl</span>: <span class="pl-c1">10</span> });
+<span class="pl-k">const</span> session = <span class="pl-en">create</span>({ <span class="pl-c1">storage</span>: <span class="pl-s">&#x27;session&#x27;</span>, <span class="pl-c1">namespace</span>: <span class="pl-s">&#x27;my-app&#x27;</span> });</pre></div>
 <h2>
-<a id="real-world-usage" class="anchor" href="#real-world-usage" aria-hidden="true"><span class="octicon octicon-link"></span></a>Real-World Usage</h2>
-
-<p>This library was originally developed with the use case of caching results of JSON API queries
-to speed up my webapps and give them better protection against flaky APIs.</p>
-
-<p>For example use <code>EasyCache</code> to fetch Youtube API results for 10 minutes:</p>
-
-<div class="highlight highlight-js"><pre><span class="pl-k">var</span> key <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>youtube:<span class="pl-pds">'</span></span> <span class="pl-k">+</span> query;
-<span class="pl-k">var</span> json <span class="pl-k">=</span> EasyCache.get(key);
-<span class="pl-k">if</span> (json) {
-  processJSON(json);
-} <span class="pl-k">else</span> {
-  fetchJSON(query);
-}
-
-<span class="pl-k">function</span> <span class="pl-en">processJSON</span>(<span class="pl-smi">json</span>) {
-  <span class="pl-c">// ..</span>
-}
-
-<span class="pl-k">function</span> <span class="pl-en">fetchJSON</span>() {
-  <span class="pl-k">var</span> searchUrl <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>http://gdata.youtube.com/feeds/api/videos<span class="pl-pds">'</span></span>;
-  <span class="pl-k">var</span> params <span class="pl-k">=</span> {
-   <span class="pl-s"><span class="pl-pds">'</span>v<span class="pl-pds">'</span></span><span class="pl-k">:</span> <span class="pl-s"><span class="pl-pds">'</span>2<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>alt<span class="pl-pds">'</span></span><span class="pl-k">:</span> <span class="pl-s"><span class="pl-pds">'</span>jsonc<span class="pl-pds">'</span></span>, <span class="pl-s"><span class="pl-pds">'</span>q<span class="pl-pds">'</span></span><span class="pl-k">:</span> encodeURIComponent(query)
-  }
-  <span class="pl-c1">JSONP</span>.get(searchUrl, params, <span class="pl-c1">null</span>, <span class="pl-k">function</span>(<span class="pl-smi">json</span>) {
-    processJSON(json);
-    EasyCache.set(key, json, <span class="pl-c1">10</span>);
-  });
-}</pre></div>
-
-<p>It does not have to be used for only expiration-based caching, however. It can also be used as just a wrapper for <code>localStorage</code>, as it provides the benefit of handling JS object (de-)serialization.</p>
-
+<a id="api" class="anchor" href="#api" aria-hidden="true"><span class="octicon octicon-link"></span></a>API</h2>
+<p>All methods are also available on instances returned by <code>create()</code>. Keys are
+strings (finite numbers are converted). <code>time</code> is a number of minutes.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>set(key, value, time?)</code></td>
+<td>Stores a value. Returns <code>true</code> on success and <code>false</code> when it could not be stored (storage unavailable, quota exhausted, or a value JSON cannot represent, such as <code>undefined</code> or a function). Throws <code>TypeError</code> for an invalid key or time.</td>
+</tr>
+<tr>
+<td><code>get(key)</code></td>
+<td>Returns the value, or <code>null</code> when it is missing or expired.</td>
+</tr>
+<tr>
+<td><code>has(key)</code></td>
+<td><code>true</code> when a non-expired entry exists, including a stored <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>ttl(key)</code></td>
+<td>Minutes left (fractional), <code>Infinity</code> for no expiry, <code>null</code> when missing.</td>
+</tr>
+<tr>
+<td><code>remove(key)</code></td>
+<td>Removes one entry.</td>
+</tr>
+<tr>
+<td><code>keys()</code></td>
+<td>Keys of all live entries in the current bucket.</td>
+</tr>
+<tr>
+<td><code>getOrSet(key, factory, time?)</code></td>
+<td>Returns the cached value, or awaits <code>factory()</code>, caches the result and returns it.</td>
+</tr>
+<tr>
+<td><code>flush()</code></td>
+<td>Removes all entries in the current bucket.</td>
+</tr>
+<tr>
+<td><code>flushExpired()</code></td>
+<td>Removes expired and unreadable entries in the current bucket.</td>
+</tr>
+<tr>
+<td><code>flushAll()</code></td>
+<td>Removes every entry of the namespace in all buckets, plus 1.x data.</td>
+</tr>
+<tr>
+<td><code>flushLegacy()</code></td>
+<td>Removes data written by EasyCache 1.x.</td>
+</tr>
+<tr>
+<td><code>supported()</code></td>
+<td>Whether the storage can be used.</td>
+</tr>
+<tr>
+<td><code>setBucket(name)</code> / <code>resetBucket()</code> / <code>getBucket()</code></td>
+<td>Switch between buckets.</td>
+</tr>
+<tr>
+<td><code>enableWarnings(enabled = true)</code></td>
+<td>Log evictions, failed writes and corrupt entries to the console.</td>
+</tr>
+<tr>
+<td><code>create(options?)</code></td>
+<td>Creates an independent instance (on the default export).</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>The library version.</td>
+</tr>
+</tbody></table>
+<h3>
+<a id="options-for-create" class="anchor" href="#options-for-create" aria-hidden="true"><span class="octicon octicon-link"></span></a>Options for <code>create()</code></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>storage</code></td>
+<td><code>&#39;local&#39;</code></td>
+<td><code>&#39;local&#39;</code>, <code>&#39;session&#39;</code>, or any object with <code>getItem</code>, <code>setItem</code>, <code>removeItem</code>, <code>key</code> and <code>length</code>.</td>
+</tr>
+<tr>
+<td><code>bucket</code></td>
+<td><code>&#39;&#39;</code></td>
+<td>Partition inside the namespace.</td>
+</tr>
+<tr>
+<td><code>namespace</code></td>
+<td><code>&#39;EasyCache&#39;</code></td>
+<td>Prefix shared by all buckets. Must not contain <code>:</code> or start with <code>EasyCache-</code> (used by 1.x).</td>
+</tr>
+<tr>
+<td><code>defaultTtl</code></td>
+<td>none</td>
+<td>Minutes used when <code>set()</code> gets no time. Pass <code>0</code> to <code>set()</code> to store without expiry anyway.</td>
+</tr>
+<tr>
+<td><code>compress</code></td>
+<td><code>true</code></td>
+<td>Compress large values.</td>
+</tr>
+<tr>
+<td><code>compressThreshold</code></td>
+<td><code>256</code></td>
+<td>Minimum length (characters) before compression is tried.</td>
+</tr>
+<tr>
+<td><code>warnings</code></td>
+<td><code>false</code></td>
+<td>Same as <code>enableWarnings()</code>.</td>
+</tr>
+<tr>
+<td><code>migrateLegacy</code></td>
+<td><code>true</code></td>
+<td>Read and convert EasyCache 1.x entries.</td>
+</tr>
+</tbody></table>
+<h3>
+<a id="expiration" class="anchor" href="#expiration" aria-hidden="true"><span class="octicon octicon-link"></span></a>Expiration</h3>
+<p><code>time</code> is in minutes and may be fractional (<code>0.5</code> is 30 seconds). Numeric strings
+such as <code>&#39;5&#39;</code> are accepted. <code>0</code>, <code>Infinity</code>, <code>null</code> and <code>undefined</code> mean the entry
+never expires. Negative numbers, <code>NaN</code> and other values throw a <code>TypeError</code>.
+Expired entries are removed when they are read, by <code>flushExpired()</code>, and when
+space is needed.</p>
+<h3>
+<a id="values" class="anchor" href="#values" aria-hidden="true"><span class="octicon octicon-link"></span></a>Values</h3>
+<p>Strings are stored as they are. Every other value goes through <code>JSON.stringify</code>,
+so <code>Date</code> becomes a string, <code>NaN</code> becomes <code>null</code>, and class instances become plain
+objects. Use <code>has()</code> to tell a stored <code>null</code> from a missing key.</p>
+<h3>
+<a id="storage-limits" class="anchor" href="#storage-limits" aria-hidden="true"><span class="octicon octicon-link"></span></a>Storage limits</h3>
+<p>When the storage is full, <code>set()</code> first removes expired entries in every bucket.
+If that is not enough, it evicts entries of the current bucket, starting with the
+ones that expire soonest. Entries without expiry are evicted last. If the value
+still does not fit, <code>set()</code> returns <code>false</code>, and the previous value of that key
+is removed so a stale value is never served.</p>
+<h3>
+<a id="security" class="anchor" href="#security" aria-hidden="true"><span class="octicon octicon-link"></span></a>Security</h3>
+<p>Anything in <code>localStorage</code> can be read by every script running on your origin,
+including injected scripts (XSS). Do not cache access tokens, passwords or
+personal data. Compression is not encryption.</p>
 <h2>
-<a id="browser-support" class="anchor" href="#browser-support" aria-hidden="true"><span class="octicon octicon-link"></span></a>Browser Support</h2>
-
-<p>The <code>EasyCache</code> library should work in all browsers where <code>localStorage</code> is supported.
-A list of those is here:
-<a href="http://caniuse.com/#search=localstorage">http://caniuse.com/#search=localstorage</a></p>
-
+<a id="migrating-from-1x" class="anchor" href="#migrating-from-1x" aria-hidden="true"><span class="octicon octicon-link"></span></a>Migrating from 1.x</h2>
+<p>Data written by 1.x is converted on first read, keeping its expiry, so cached
+items survive the upgrade. To drop old data instead, call <code>flushLegacy()</code> or pass
+<code>migrateLegacy: false</code>.</p>
+<p>Breaking changes:</p>
+<ul>
+<li>Strings are returned as strings. 1.x returned <code>&#39;123&#39;</code> as the number <code>123</code>
+(migrated 1.x entries keep the old behaviour).</li>
+<li>Invalid <code>time</code> values throw a <code>TypeError</code> instead of being stored with a wrong expiry.</li>
+<li><code>set()</code> returns <code>true</code> or <code>false</code>.</li>
+<li>In the default bucket, <code>flush()</code> and <code>flushExpired()</code> no longer touch other
+buckets. Use <code>flushAll()</code> to clear everything.</li>
+<li>Storage layout changed: one entry per item, keys look like <code>EasyCache:&lt;bucket&gt;:&lt;key&gt;</code>.</li>
+<li>Builds moved to <code>dist/</code>; the UMD build no longer supports Internet Explorer
+(it needs ES2015). Bower is no longer supported; use npm or a CDN.</li>
+</ul>
+<h2>
+<a id="browser-support" class="anchor" href="#browser-support" aria-hidden="true"><span class="octicon octicon-link"></span></a>Browser support</h2>
+<p>All browsers with ES2015 and Web Storage (Chrome, Edge, Firefox, Safari, and
+their mobile versions). Without Web Storage the cache degrades gracefully:
+<code>set()</code> returns <code>false</code> and <code>get()</code> returns <code>null</code>.</p>
+<h2>
+<a id="demo" class="anchor" href="#demo" aria-hidden="true"><span class="octicon octicon-link"></span></a>Demo</h2>
+<p>Try the <a href="demo.html">live demo</a>. To run it locally, build with <code>npm run build</code> and open <code>demo/index.html</code>.</p>
+<h2>
+<a id="development" class="anchor" href="#development" aria-hidden="true"><span class="octicon octicon-link"></span></a>Development</h2>
+<div class="highlight highlight-sh"><pre>npm install
+npm <span class="pl-c1">test</span>               <span class="pl-c"># unit tests (Vitest, Node and jsdom)</span>
+npm run typecheck      <span class="pl-c"># TypeScript strict mode</span>
+npm run build          <span class="pl-c"># dist/: ESM, CommonJS, UMD, minified UMD and types</span>
+npm run <span class="pl-c1">test</span>:dist      <span class="pl-c"># smoke test of every build</span>
+npm run verify         <span class="pl-c"># all of the above</span></pre></div>
+<h3>
+<a id="releasing" class="anchor" href="#releasing" aria-hidden="true"><span class="octicon octicon-link"></span></a>Releasing</h3>
+<ol>
+<li>Update <code>version</code> in <code>package.json</code> and <code>src/index.ts</code>, and add a <code>CHANGELOG.md</code> entry.</li>
+<li>Publish a GitHub release with the tag <code>v&lt;version&gt;</code>.</li>
+</ol>
+<p>The <a href="https://github.com/iprodev/JS-EasyCache/blob/master/.github/workflows/release.yml">release workflow</a> checks the tag, runs all
+tests and publishes to npm with provenance. It authenticates through npm
+<a href="https://docs.npmjs.com/trusted-publishers">Trusted Publishing</a> or an <code>NPM_TOKEN</code>
+repository secret.</p>
 <h2>
 <a id="credits" class="anchor" href="#credits" aria-hidden="true"><span class="octicon octicon-link"></span></a>Credits</h2>
+<p>Created by <a href="http://iprodev.com">Hemn Chawroka</a> from <a href="http://iprodev.com">iProDev</a>.
+Compression is adapted from <a href="https://github.com/pieroxy/lz-string">lz-string</a> by
+pieroxy. Released under the <a href="https://github.com/iprodev/JS-EasyCache/blob/master/LICENSE.md">MIT license</a>.</p>
 
-<p>JS-EasyCache was created by <a href="http://iprodev.com">Hemn Chawroka</a> from <a href="http://iprodev.com">iProDev</a>. Released under the MIT license.</p>
       </section>
     </div>
     <footer>
@@ -216,7 +291,6 @@ A list of those is here:
       <p>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist">orderedlist</a></p>
     </footer>
     <!--[if !IE]><script>fixScale(document);</script><![endif]-->
-    <script async defer src="http://iprodev.com/projects-widget.js"></script>
-    
+    <script async defer src="https://iprodev.com/projects-widget.js"></script>
   </body>
 </html>
