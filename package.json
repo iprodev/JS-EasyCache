@@ -1,38 +1,72 @@
 {
   "name": "js-easycache",
-  "version": "1.0.0",
-  "description": "Easy & fast script for cache 3rd party API calls in JavaScript with lossless data compression support",
-  "main": "easycache.min.js",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/iprodev/JS-EasyCache.git"
-  },
+  "version": "2.0.0",
+  "description": "Tiny, dependency-free localStorage/sessionStorage cache with expiration, buckets, quota-aware eviction and lossless compression",
   "keywords": [
-    "localstorage",
-    "local",
-    "storage",
     "cache",
+    "localstorage",
+    "sessionstorage",
+    "storage",
+    "expiration",
+    "ttl",
+    "memcache",
+    "compression",
+    "lz-string",
     "easycache"
   ],
-  "devDependencies": {
-    "grunt-contrib-jshint": "~0.7.2",
-    "grunt-contrib-uglify": "~0.6.0",
-    "grunt-contrib-concat": "~0.3.0",
-    "grunt-contrib-clean": "~0.5.0",
-    "grunt-tagrelease": "~0.2.1",
-    "grunt-bumpup": "~0.4.2",
-    "grunt": "~0.4.2"
-  },
-  "author": "iProDev <chavroka@gmail.com> (http://iprodev.com)",
-  "license": "MIT",
+  "homepage": "https://github.com/iprodev/JS-EasyCache#readme",
   "bugs": {
     "url": "https://github.com/iprodev/JS-EasyCache/issues"
   },
-  "homepage": "https://iprodev.github.io/JS-EasyCache",
-  "directories": {
-    "doc": "docs"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iprodev/JS-EasyCache.git"
   },
+  "license": "MIT",
+  "author": "iProDev <chavroka@gmail.com> (http://iprodev.com)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/easycache.cjs",
+  "module": "./dist/easycache.mjs",
+  "types": "./dist/easycache.d.ts",
+  "unpkg": "./dist/easycache.min.js",
+  "jsdelivr": "./dist/easycache.min.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/easycache.d.mts",
+        "default": "./dist/easycache.mjs"
+      },
+      "require": {
+        "types": "./dist/easycache.d.cts",
+        "default": "./dist/easycache.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json && rollup -c && node scripts/write-types.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:dist": "node scripts/smoke-dist.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run test:dist",
+    "prepublishOnly": "npm run verify"
+  },
+  "devDependencies": {
+    "@rollup/plugin-terser": "^1.0.2",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "lz-string": "^1.5.0",
+    "rollup": "^4.69.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

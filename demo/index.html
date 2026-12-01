@@ -1,75 +1,98 @@
 <!DOCTYPE html>
-<html>
-	<head>
-		<meta charset="utf-8">
-		<title>JS-EasyCache</title>
-		<style>
-			body {
-				font-family: Arial, sans-serif;
-			}
-			textarea {
-				width: 400px;
-				height: 80px;
-			}
-		</style>
-		<script src="../easycache.min.js"></script>
-		<script>
-			function run(id) {
-				if(console && console.time) console.time('EasyCache');
-				var code = document.getElementById(id).value;
-				eval(code);
-				if(console && console.time) console.timeEnd('EasyCache');
-			}
-		</script>
-	</head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JS-EasyCache demo</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+    body { max-width: 760px; margin: 0 auto; padding: 1.5rem; }
+    textarea { width: 100%; box-sizing: border-box; height: 7.5rem; font: 14px/1.4 ui-monospace, monospace; }
+    button { margin: .4rem .4rem 1.4rem 0; padding: .4rem 1rem; cursor: pointer; }
+    pre { min-height: 3rem; padding: .75rem; border-radius: 6px; background: rgba(127, 127, 127, .12); overflow: auto; white-space: pre-wrap; }
+    code { font-family: ui-monospace, monospace; }
+  </style>
+  <!-- Run `npm run build` first. From a CDN use:
+       https://cdn.jsdelivr.net/npm/js-easycache@2/dist/easycache.min.js -->
+  <script src="../dist/easycache.min.js"></script>
+</head>
+<body>
+  <h1>JS-EasyCache</h1>
+  <p>
+    A small cache on top of <code>localStorage</code> with expiration, buckets and compression.
+    Edit the snippets and press <b>Run</b>. Open your browser's developer tools
+    (Application &rarr; Local Storage) to see the stored entries.
+  </p>
+  <p id="status"></p>
 
-	<body>
+  <h2>Set entries</h2>
+  <textarea id="set">EasyCache.set('forever', 'And ever');
+EasyCache.set('greeting', 'Hello!', 2);        // 2 minutes
+EasyCache.set('counter', 1, 0.5);              // 30 seconds
+EasyCache.set('data', { name: 'Hemn', age: 26 }, 2);
+log('stored keys:', EasyCache.keys());</textarea>
+  <button data-run="set">Run</button>
 
-		<h1>JS-EasyCache</h1>
+  <h2>Read entries</h2>
+  <textarea id="get">log('forever:', EasyCache.get('forever'));
+log('greeting:', EasyCache.get('greeting'), '- minutes left:', EasyCache.ttl('greeting'));
+log('counter + 1:', EasyCache.get('counter') + 1);
+log('data.name:', EasyCache.get('data') && EasyCache.get('data').name);</textarea>
+  <button data-run="get">Run</button>
 
-		<p>The JS-EasyCache library is a simple library that emulates memcache functions using HTML5 localStorage, so that you can store items with an expiration date. These demos show its current functionality - set, get, remove.</p>
+  <h2>Buckets</h2>
+  <textarea id="buckets">var api = EasyCache.create({ bucket: 'api' });
+api.set('greeting', 'from the api bucket');
+log('default bucket:', EasyCache.get('greeting'));
+log('api bucket:', api.get('greeting'));
+api.flush(); // only clears the api bucket
+log('after api.flush():', api.get('greeting'), '/', EasyCache.get('greeting'));</textarea>
+  <button data-run="buckets">Run</button>
 
-		<p><b>Set memcache entries (most with expiration of 2 minutes):</b>
-			<br> (Check "Storage->Local Storage" in Chrome Dev Tools to see them stored.)</p>
-		<textarea id="set">
-EasyCache.set('forever', 'And Ever');
-EasyCache.set('greeting', 'Hiii!', 2);
-EasyCache.set('counter', 1, 2);
-EasyCache.set('data', {'name': 'Hemn', 'age': 26}, 2);
-		</textarea>
-		<br>
-		<button onclick="run('set')">Run</button>
+  <h2>Cache an async call</h2>
+  <textarea id="async">EasyCache.getOrSet('time', function () {
+  log('factory called');
+  return new Promise(function (resolve) {
+    setTimeout(function () { resolve(new Date().toISOString()); }, 300);
+  });
+}, 0.25).then(function (value) {
+  log('value (cached for 15 seconds):', value);
+});</textarea>
+  <button data-run="async">Run</button>
 
-		<br>
+  <h2>Remove entries</h2>
+  <textarea id="remove">EasyCache.remove('forever');
+EasyCache.flush();
+log('keys after flush():', EasyCache.keys());</textarea>
+  <button data-run="remove">Run</button>
 
-		<p><b>Retrieve EasyCache entries:</b>
-		</p>
-		<textarea id="get">
-console.log(EasyCache.get('forever'));
-console.log(EasyCache.get('greeting'));
-console.log(EasyCache.get('counter')+1);
-console.log(EasyCache.get('data').name);
-		</textarea>
-		<br>
-		<button onclick="run('get')">Run</button>
+  <h2>Output</h2>
+  <pre id="output"></pre>
 
-		<br>
+  <script>
+    var output = document.getElementById('output');
 
-		<p><b>Delete EasyCache entries and try to retrieve them:</b>
-		</p>
-		<textarea id="delete">
-EasyCache.remove('forever');
-EasyCache.remove('greeting');
-EasyCache.remove('counter');
-EasyCache.remove('data');
-console.log(EasyCache.get('greeting'));
-		</textarea>
-		<br>
-		<button onclick="run('delete')">Run</button>
+    function log() {
+      var parts = Array.prototype.map.call(arguments, function (value) {
+        return typeof value === 'string' ? value : JSON.stringify(value);
+      });
+      output.textContent += parts.join(' ') + '\n';
+    }
 
-		<div id="result"></div>
+    document.getElementById('status').textContent = window.EasyCache
+      ? 'EasyCache ' + EasyCache.version + ' loaded, storage supported: ' + EasyCache.supported()
+      : 'dist/easycache.min.js not found. Run "npm run build" first.';
 
-		<br>
-
-	</body>
+    document.addEventListener('click', function (event) {
+      var id = event.target.getAttribute && event.target.getAttribute('data-run');
+      if (!id) return;
+      output.textContent = '';
+      try {
+        new Function('EasyCache', 'log', document.getElementById(id).value)(window.EasyCache, log);
+      } catch (error) {
+        log('Error:', String(error));
+      }
+    });
+  </script>
+</body>
 </html>
