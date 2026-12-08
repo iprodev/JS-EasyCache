@@ -60,12 +60,12 @@
     "prepublishOnly": "npm run verify"
   },
   "devDependencies": {
-    "@rollup/plugin-terser": "^1.0.2",
+    "@rollup/plugin-terser": "^1.1.0",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
     "lz-string": "^1.5.0",
-    "rollup": "^4.69.2",
+    "rollup": "^4.70.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
